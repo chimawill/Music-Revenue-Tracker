@@ -1,0 +1,178 @@
+# Decentralized Music Royalty Distribution Contract
+A comprehensive Clarity smart contract for managing music streaming royalties on the Stacks blockchain, enabling transparent revenue sharing between artists, platforms, and rights holders.
+
+##  Overview
+This smart contract provides a decentralized solution for music royalty distribution, featuring real-time streaming data processing, automated royalty calculations, and secure STX-based payments to registered music creators. The system eliminates intermediaries and ensures transparent, immediate compensation for artists.
+
+##  Key Features
+- **Artist Registration & Management**: Complete profile management with customizable royalty rates
+- **Track Catalog System**: Comprehensive music track registration and ownership verification
+- **Real-time Royalty Processing**: Automated calculation and distribution based on streaming data
+- **Multi-platform Support**: Integration with multiple streaming platforms
+- **Transparent Financial Tracking**: Complete audit trail of all transactions and distributions
+- **Security-first Design**: Input validation, access controls, and error handling
+
+##  Architecture
+### Core Components
+
+1. **Artist/Creator Registry**: Manages musician profiles, royalty rates, and earnings
+2. **Music Track Catalog**: Stores track metadata, ownership, and revenue information
+3. **Royalty Engine**: Processes streaming data and calculates payments
+4. **Platform Management**: Handles authorized streaming service integrations
+5. **Payment Distribution**: Executes STX transfers to creators
+
+### Data Structure
+
+```clarity
+;; Artist Profile
+{
+  wallet-address: principal,
+  display-name: string,
+  assigned-royalty-rate: uint,
+  lifetime-earnings-total: uint,
+  account-status-active: bool,
+  registration-block-height: uint
+}
+
+;; Track Information
+{
+  owner-creator-id: uint,
+  track-title: string,
+  cumulative-stream-count: uint,
+  earnings-per-single-stream: uint,
+  total-track-revenue: uint,
+  track-creation-timestamp: uint
+}
+```
+
+##  Getting Started
+### Prerequisites
+
+- Stacks CLI installed
+- Clarinet development environment
+- STX tokens for contract deployment and testing
+
+### Deployment
+1. Clone the repository
+2. Install Clarinet: `npm install -g @hirosystems/clarinet-cli`
+3. Deploy the contract:
+   ```bash
+   clarinet deploy --testnet
+   ```
+### Contract Configuration
+
+- **Maximum Royalty Rate**: 100%
+- **Minimum Revenue per Stream**: 1 micro-STX
+- **Maximum IDs**: 999,999 for creators, tracks, and platforms
+
+##  Usage Guide
+### For Administrators
+#### Register a New Artist
+```clarity
+(contract-call? .music-royalty register-new-music-creator "Artist Name" u75)
+;; Returns: creator ID
+```
+
+#### Register Streaming Platform
+```clarity
+(contract-call? .music-royalty register-streaming-platform u1 "Spotify Clone" 'SP1ABC...)
+```
+
+### For Artists
+#### Update Royalty Rate
+```clarity
+(contract-call? .music-royalty modify-creator-royalty-rate u1 u80)
+;; Updates royalty rate to 80%
+```
+
+#### Register New Track
+```clarity
+(contract-call? .music-royalty register-new-music-track u1 "My Song Title" u100)
+;; Register track with 100 micro-STX per stream
+```
+
+#### Claim Pending Royalties
+```clarity
+(contract-call? .music-royalty execute-royalty-distribution u1)
+;; Transfers accumulated royalties to artist wallet
+```
+
+### For Platforms
+#### Submit Streaming Data
+```clarity
+(contract-call? .music-royalty process-streaming-data-and-royalties u1 u1000)
+;; Process 1000 streams for track ID 1
+```
+
+#### Fund Contract
+```clarity
+(contract-call? .music-royalty contribute-platform-revenue)
+;; Transfer STX to contract for royalty payments
+```
+
+##  Query Functions
+### Get Artist Information
+```clarity
+(contract-call? .music-royalty get-creator-profile-details u1)
+```
+### Check Track Details
+```clarity
+(contract-call? .music-royalty get-track-details u1)
+```
+### View Pending Royalties
+```clarity
+(contract-call? .music-royalty get-pending-creator-royalties u1)
+```
+### Contract Financial Summary
+```clarity
+(contract-call? .music-royalty get-contract-financial-summary)
+```
+### Calculate Projected Earnings
+```clarity
+(contract-call? .music-royalty calculate-projected-royalty-earnings u1 u5000)
+;; Calculate earnings for 5000 projected streams
+```
+
+##  Security Features
+### Input Validation
+- All string inputs checked for emptiness
+- Numeric ranges validated for IDs and amounts
+- Principal addresses verified against burn address
+- Royalty percentages bounded (1-100%)
+
+### Access Control
+- Administrator-only functions for registration
+- Creator-only functions for profile updates
+- Ownership verification for track management
+
+### Error Handling
+Comprehensive error codes for all scenarios:
+- `u1001`: Unauthorized access
+- `u1002`: Creator not registered
+- `u1003`: Track not found
+- `u1004`: Insufficient contract balance
+- `u1005`: Invalid royalty percentage
+- `u1015`: Invalid principal address
+- ...and more
+
+##  Economic Model
+### Revenue Flow
+1. Streaming platforms contribute revenue to contract
+2. Streams are processed with per-stream rates
+3. Royalties calculated based on artist's percentage
+4. Payments distributed automatically in STX
+
+### Example Calculation
+- Track earns 100 micro-STX per stream
+- Artist has 75% royalty rate
+- 1000 streams = 100,000 micro-STX revenue
+- Artist receives: 75,000 micro-STX
+- Platform retains: 25,000 micro-STX
+
+##  Analytics & Reporting
+The contract provides comprehensive analytics:
+- Total contract balance and distributions
+- Per-artist earnings and stream counts
+- Platform-specific streaming data
+- Historical payment records
+- Ownership verification
